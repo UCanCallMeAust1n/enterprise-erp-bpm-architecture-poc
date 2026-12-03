@@ -12,7 +12,14 @@ public sealed class InventoriesController(IInventoryService inventoryService) : 
     public async Task<IActionResult> GetBySku(string skuCode)
     {
         var result = await inventoryService.GetInventoryAsync(skuCode);
-        return result is null ? NotFound(new { Message = $"SKU '{skuCode}' not found." }) : Ok(result);
+        return result is null ? NotFound(new { Message = "SKU '" + skuCode + "' not found." }) : Ok(result);
+    }
+
+    [HttpPost("{skuCode}/reset")]
+    public async Task<IActionResult> ResetStock(string skuCode, [FromQuery] int quantity = 10)
+    {
+        var result = await inventoryService.ResetInventoryAsync(skuCode, quantity);
+        return result is null ? NotFound(new { Message = "SKU '" + skuCode + "' not found." }) : Ok(result);
     }
 
     [HttpPost("{skuCode}/deduct")]
@@ -33,7 +40,7 @@ public sealed class InventoriesController(IInventoryService inventoryService) : 
                 result.RetryAttempts,
                 Inventory = result.Data
             }),
-            DeductStatus.NotFound => NotFound(new { Message = $"SKU '{skuCode}' not found." }),
+            DeductStatus.NotFound => NotFound(new { Message = "SKU '" + skuCode + "' not found." }),
             DeductStatus.InsufficientStock => UnprocessableEntity(new
             {
                 Message = "Insufficient stock available.",
